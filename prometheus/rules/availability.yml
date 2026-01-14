@@ -1,0 +1,11 @@
+groups:
+- name: availability
+  rules:
+  - alert: NodeExporterDown
+    expr: up{job="node-exporter-host"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Node Exporter is down"
+      description: "Host metrics are unavailable for more than 1 minute"
