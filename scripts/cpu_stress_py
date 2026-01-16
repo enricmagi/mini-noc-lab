@@ -1,0 +1,44 @@
+import time
+import math
+import multiprocessing
+import os
+import signal
+import sys
+
+def burn_cpu():
+    """
+    Function that performs intensive math operations to consume CPU cycles.
+    """
+    while True:
+        # Complex calculation to stress the ALU (Arithmetic Logic Unit)
+        math.sqrt(64*64*64*64*64)
+
+def signal_handler(sig, frame):
+    """
+    Handles CTRL+C to stop the script gracefully.
+    """
+    print("\n[MITIGATION] Stopping CPU Stress test... releasing resources.")
+    sys.exit(0)
+
+if __name__ == '__main__':
+    # Register the CTRL+C handler
+    signal.signal(signal.SIGINT, signal_handler)
+
+    print(f"--- [INCIDENT SIMULATION] Starting CPU Stress on Host ---")
+    print(f"--- Spawning {multiprocessing.cpu_count()} processes. Press CTRL+C to stop. ---")
+    
+    processes = []
+    # Create one process per CPU core
+    for _ in range(multiprocessing.cpu_count()):
+        p = multiprocessing.Process(target=burn_cpu)
+        p.start()
+        processes.append(p)
+        
+    # Keep the main process alive waiting for user interrupt
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        # Fallback if signal handler is bypassed
+        for p in processes:
+            p.terminate()
